@@ -310,7 +310,9 @@
         "exec_const_push_exact",
         "exec_call_indirect_exact",
         "exec_local_get_exact",
-        "exec_memory_size_exact"
+        "exec_memory_size_exact",
+        "exec_drop_twice_exact",
+        "exec_const_drop_identity"
       ]
     },
     {
@@ -325,7 +327,9 @@
         "f32_min_nan_exact",
         "f64_max_nan_exact",
         "f32_min_signed_zero_exact",
-        "f64_max_signed_zero_exact"
+        "f64_max_signed_zero_exact",
+        "f32_min_max_nan_right_exact",
+        "f64_min_max_nan_right_exact"
       ]
     },
     {
@@ -339,7 +343,8 @@
         "step_snil_loop_exit_exact",
         "step_snil_func_exit_exact",
         "step_scons_zero_fuel_exact",
-        "step_scons_suc_fuel_exact"
+        "step_scons_suc_fuel_exact",
+        "run_steps_block_exit_exact"
       ]
     }
   ]

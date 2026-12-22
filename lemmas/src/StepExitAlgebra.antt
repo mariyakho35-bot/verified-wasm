@@ -10,7 +10,7 @@
 -- unfolding `step` per frame kind.
 from VerifiedWasmSpec.Semantics use
     CtrlFrame, CtrlKind, Frame, StepResult, Store, Trap, WasmVal,
-    apply_fuel,
+    apply_fuel, run_steps,
     exec_instr, step
 from VerifiedWasmSpec.Syntax use Instr, InstrSeq, WasmModule
 use X86.Std.List
@@ -94,3 +94,25 @@ step_scons_suc_fuel_exact m f s fr ins rest =
         ≡ apply_fuel f (exec_instr m ins rest s fr) =
       refl in
     step1
+
+-- Frame exit under the budgeted runner: one `run_steps` budget unit
+-- is exactly the block-frame exit, after which the runner continues
+-- on the frame's rest code with the remaining budget, fuel and store
+-- unchanged. This is the form block-lowering proofs consume.
+pub run_steps_block_exit_exact :
+    (budget : Nat) (m : WasmModule) (fuel : Nat) (s : Store)
+    (fr : Frame) (cf : CtrlFrame) (rest_cfs : List CtrlFrame)
+    (arity : Nat)
+    → fr.ctrls ≡ cf ∷ rest_cfs
+    → cf.kind ≡ CtrlKind.block_k arity
+    → run_steps (suc budget) m fuel s fr
+        InstrSeq.snil
+      ≡ run_steps budget m fuel s
+          (record fr {
+            stack = List.take arity fr.stack ++ cf.saved_stack;
+            ctrls = rest_cfs
+          })
+          cf.rest_code
+unfolding run_steps
+run_steps_block_exit_exact budget m fuel s fr cf rest_cfs arity h hk =
+    rw (step_snil_block_exit_exact m fuel s fr cf rest_cfs arity h hk) refl

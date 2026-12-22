@@ -153,3 +153,33 @@ exec_memory_size_exact m rest s fr =
             rest =
       refl in
     step
+
+-- Two drops consume exactly the top two entries, in order: the
+-- composition of the single-drop fiber, stated as one outcome so
+-- stack-shuffling interpreter proofs need not chain frames by hand.
+pub exec_drop_twice_exact :
+    (m : WasmModule) (rest rest2 : InstrSeq) (s : Store) (fr : Frame)
+    (v w : WasmVal) (tl : List WasmVal)
+    → fr.stack ≡ v ∷ w ∷ tl
+    → exec_instr m Instr.drop rest2 s
+        (record fr { stack = w ∷ tl })
+      ≡ InstrOutcome.Next s (record fr { stack = tl }) rest2
+    × exec_instr m Instr.drop rest s fr
+      ≡ InstrOutcome.Next s (record fr { stack = w ∷ tl }) rest
+unfolding exec_instr
+exec_drop_twice_exact m rest rest2 s fr v w tl h =
+    (refl, rw h refl)
+
+-- A constant push followed by drop is the identity on the frame:
+-- the pushed tagged value is exactly the entry drop consumes.
+pub exec_const_drop_identity :
+    (m : WasmModule) (rest rest2 : InstrSeq) (s : Store) (fr : Frame)
+    (a : U32)
+    → exec_instr m Instr.drop rest2 s
+        (record fr { stack = WasmVal.v32 a ∷ fr.stack })
+      ≡ InstrOutcome.Next s fr rest2
+    × exec_instr m (Instr.i32_const a) rest s fr
+      ≡ InstrOutcome.Next s
+          (record fr { stack = WasmVal.v32 a ∷ fr.stack }) rest
+unfolding exec_instr
+exec_const_drop_identity m rest rest2 s fr a = (refl, refl)
