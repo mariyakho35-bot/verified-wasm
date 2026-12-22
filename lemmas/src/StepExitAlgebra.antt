@@ -1,0 +1,96 @@
+-- StepExitAlgebra: exact control-frame exit fibers for the frozen
+-- fuel-metered `step` semantics. When the code sequence is exhausted,
+-- stepping pops exactly the head control frame: a block or loop frame
+-- keeps the top `arity` values over its saved stack and resumes its
+-- rest code, while a function frame additionally restores the saved
+-- locals and decrements the call depth by one. With code remaining,
+-- zero fuel traps OutOfFuel exactly and successor fuel is exactly
+-- `apply_fuel` of the instruction outcome. Downstream interpreter
+-- and JIT block/loop/call lowering proofs import these instead of
+-- unfolding `step` per frame kind.
+from VerifiedWasmSpec.Semantics use
+    CtrlFrame, CtrlKind, Frame, StepResult, Store, Trap, WasmVal,
+    apply_fuel,
+    exec_instr, step
+from VerifiedWasmSpec.Syntax use Instr, InstrSeq, WasmModule
+use X86.Std.List
+from X86.Init use
+    List, Nat, refl, subNat, suc, zero, ◌++◌, ◌-◌, ◌∷◌, ◌≡◌
+
+pub step_snil_block_exit_exact :
+    (m : WasmModule) (fuel : Nat) (s : Store) (fr : Frame)
+    (cf : CtrlFrame) (rest_cfs : List CtrlFrame) (arity : Nat)
+    → fr.ctrls ≡ cf ∷ rest_cfs
+    → cf.kind ≡ CtrlKind.block_k arity
+    → step m fuel s fr InstrSeq.snil
+      ≡ StepResult.Running fuel s
+          (record fr {
+            stack = List.take arity fr.stack ++ cf.saved_stack;
+            ctrls = rest_cfs
+          })
+          cf.rest_code
+unfolding step
+step_snil_block_exit_exact m fuel s fr cf rest_cfs arity h hk =
+    rw (h, hk) refl
+
+pub step_snil_loop_exit_exact :
+    (m : WasmModule) (fuel : Nat) (s : Store) (fr : Frame)
+    (cf : CtrlFrame) (rest_cfs : List CtrlFrame)
+    (param_arity res_arity : Nat) (loop_body : InstrSeq)
+    → fr.ctrls ≡ cf ∷ rest_cfs
+    → cf.kind ≡ CtrlKind.loop_k param_arity res_arity loop_body
+    → step m fuel s fr InstrSeq.snil
+      ≡ StepResult.Running fuel s
+          (record fr {
+            stack = List.take res_arity fr.stack ++ cf.saved_stack;
+            ctrls = rest_cfs
+          })
+          cf.rest_code
+unfolding step
+step_snil_loop_exit_exact m fuel s fr cf rest_cfs pa ra body h hk =
+    rw (h, hk) refl
+
+pub step_snil_func_exit_exact :
+    (m : WasmModule) (fuel : Nat) (s : Store) (fr : Frame)
+    (cf : CtrlFrame) (rest_cfs : List CtrlFrame) (arity : Nat)
+    (saved_locals : List WasmVal)
+    → fr.ctrls ≡ cf ∷ rest_cfs
+    → cf.kind ≡ CtrlKind.func_k arity saved_locals
+    → step m fuel s fr InstrSeq.snil
+      ≡ StepResult.Running fuel s
+          (record fr {
+            locals = saved_locals;
+            stack = List.take arity fr.stack ++ cf.saved_stack;
+            ctrls = rest_cfs;
+            call_depth = fr.call_depth - 1
+          })
+          cf.rest_code
+unfolding step
+step_snil_func_exit_exact m fuel s fr cf rest_cfs arity saved h hk =
+    rw (h, hk) refl
+
+pub step_scons_zero_fuel_exact :
+    (m : WasmModule) (s : Store) (fr : Frame)
+    (ins : Instr) (rest : InstrSeq)
+    → step m zero s fr (InstrSeq.scons ins rest)
+      ≡ StepResult.Trapped zero s
+          Trap.OutOfFuel
+unfolding step
+step_scons_zero_fuel_exact m s fr ins rest =
+    let step0 : step m zero s fr (InstrSeq.scons ins rest)
+        ≡ StepResult.Trapped zero s
+            Trap.OutOfFuel =
+      refl in
+    step0
+
+pub step_scons_suc_fuel_exact :
+    (m : WasmModule) (f : Nat) (s : Store) (fr : Frame)
+    (ins : Instr) (rest : InstrSeq)
+    → step m (suc f) s fr (InstrSeq.scons ins rest)
+      ≡ apply_fuel f (exec_instr m ins rest s fr)
+unfolding step
+step_scons_suc_fuel_exact m f s fr ins rest =
+    let step1 : step m (suc f) s fr (InstrSeq.scons ins rest)
+        ≡ apply_fuel f (exec_instr m ins rest s fr) =
+      refl in
+    step1

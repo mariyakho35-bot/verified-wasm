@@ -295,6 +295,52 @@
         "validate_module_ok",
         "validate_func_ok"
       ]
+    },
+    {
+      "id": "lemma-exec-instr-algebra",
+      "module": "VerifiedWasmLemmas.ExecInstrAlgebra",
+      "path": "lemmas/src/ExecInstrAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "exec_nop_exact",
+        "exec_unreachable_exact",
+        "exec_drop_cons_exact",
+        "exec_select_nonzero_exact",
+        "exec_const_push_exact",
+        "exec_call_indirect_exact",
+        "exec_local_get_exact",
+        "exec_memory_size_exact"
+      ]
+    },
+    {
+      "id": "lemma-float-binop-algebra",
+      "module": "VerifiedWasmLemmas.FloatBinopAlgebra",
+      "path": "lemmas/src/FloatBinopAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "f32_copysign_mask_exact",
+        "f64_copysign_mask_exact",
+        "f32_min_nan_exact",
+        "f64_max_nan_exact",
+        "f32_min_signed_zero_exact",
+        "f64_max_signed_zero_exact"
+      ]
+    },
+    {
+      "id": "lemma-step-exit-algebra",
+      "module": "VerifiedWasmLemmas.StepExitAlgebra",
+      "path": "lemmas/src/StepExitAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "step_snil_block_exit_exact",
+        "step_snil_loop_exit_exact",
+        "step_snil_func_exit_exact",
+        "step_scons_zero_fuel_exact",
+        "step_scons_suc_fuel_exact"
+      ]
     }
   ]
 }

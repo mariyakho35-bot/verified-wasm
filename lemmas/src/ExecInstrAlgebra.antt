@@ -1,0 +1,155 @@
+-- ExecInstrAlgebra: exact execution fibers for the parametric, constant,
+-- local/global and memory-size arms of the frozen `exec_instr` semantics.
+-- Each arm is characterized by its exact `InstrOutcome`: nop is the
+-- identity step, unreachable and call_indirect trap with their exact
+-- reasons, drop/select act on the exact operand-stack shape (select
+-- picks by the exact zero/nonzero condition), constants push their
+-- exact tagged value, and local/global/memory-size read the exact
+-- store/frame component. Downstream Stage-2 interpreter and Stage-3
+-- JIT socket proofs import these instead of unfolding `exec_instr`
+-- per instruction arm.
+from VerifiedWasmSpec.Semantics use
+    Frame, InstrOutcome, Store, Trap, WasmVal, exec_instr
+from VerifiedWasmSpec.Syntax use Instr, InstrSeq, U32, U64, V128, WasmModule
+use X86.Base.Bits
+use X86.Std.List
+from X86.Init use
+    List, Nat, divNat, eqBits, refl, some, true, [], ◌#◌, ◌!=◌, ◌/◌, ◌∷◌, ◌≡◌
+
+pub exec_nop_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    → exec_instr m Instr.nop rest s fr ≡ InstrOutcome.Next s fr rest
+unfolding exec_instr
+exec_nop_exact m rest s fr =
+    let step : exec_instr m Instr.nop rest s fr ≡ InstrOutcome.Next s fr rest =
+      refl in
+    step
+
+pub exec_unreachable_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    → exec_instr m Instr.unreachable rest s fr
+      ≡ InstrOutcome.Fail s Trap.Unreachable
+unfolding exec_instr
+exec_unreachable_exact m rest s fr =
+    let step : exec_instr m Instr.unreachable rest s fr
+        ≡ InstrOutcome.Fail s Trap.Unreachable =
+      refl in
+    step
+
+pub exec_drop_cons_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    (v : WasmVal) (tl : List WasmVal)
+    → fr.stack ≡ v ∷ tl
+    → exec_instr m Instr.drop rest s fr
+      ≡ InstrOutcome.Next s (record fr { stack = tl }) rest
+unfolding exec_instr
+exec_drop_cons_exact m rest s fr v tl h = rw h refl
+
+pub exec_drop_empty_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    → fr.stack ≡ []
+    → exec_instr m Instr.drop rest s fr
+      ≡ InstrOutcome.Fail s Trap.InvalidModule
+unfolding exec_instr
+exec_drop_empty_exact m rest s fr h = rw h refl
+
+pub exec_select_nonzero_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    (c : U32) (v2 v1 : WasmVal) (tl : List WasmVal)
+    → fr.stack ≡ WasmVal.v32 c ∷ v2 ∷ v1 ∷ tl
+    → (c != 0 # 32) ≡ true
+    → exec_instr m Instr.select rest s fr
+      ≡ InstrOutcome.Next s (record fr { stack = v1 ∷ tl }) rest
+unfolding exec_instr
+exec_select_nonzero_exact m rest s fr c v2 v1 tl h hc = rw (h, hc) refl
+
+pub exec_select_zero_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    (v2 v1 : WasmVal) (tl : List WasmVal)
+    → fr.stack ≡ WasmVal.v32 (0 # 32) ∷ v2 ∷ v1 ∷ tl
+    → exec_instr m Instr.select rest s fr
+      ≡ InstrOutcome.Next s (record fr { stack = v2 ∷ tl }) rest
+unfolding exec_instr X86.Std.BitVec.toNat X86.Std.BitVec.ofNat
+exec_select_zero_exact m rest s fr v2 v1 tl h = rw h refl
+
+pub exec_const_push_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    (a : U32) (b : U64) (w : V128)
+    → (exec_instr m (Instr.i32_const a) rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr { stack = WasmVal.v32 a ∷ fr.stack }) rest)
+      × (exec_instr m (Instr.i64_const b) rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr { stack = WasmVal.v64 b ∷ fr.stack }) rest)
+      × (exec_instr m (Instr.f32_const a) rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr { stack = WasmVal.vf32 a ∷ fr.stack }) rest)
+      × (exec_instr m (Instr.f64_const b) rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr { stack = WasmVal.vf64 b ∷ fr.stack }) rest)
+      × (exec_instr m (Instr.v128_const w) rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr { stack = WasmVal.vv128 w ∷ fr.stack }) rest)
+unfolding exec_instr
+exec_const_push_exact m rest s fr a b w =
+    let p1 : exec_instr m (Instr.i32_const a) rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr { stack = WasmVal.v32 a ∷ fr.stack }) rest =
+      refl in
+    let p2 : exec_instr m (Instr.i64_const b) rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr { stack = WasmVal.v64 b ∷ fr.stack }) rest =
+      refl in
+    (p1, p2, refl, refl, refl)
+
+pub exec_call_indirect_exact :
+    (m : WasmModule) (tidx : Nat) (rest : InstrSeq) (s : Store) (fr : Frame)
+    → exec_instr m (Instr.call_indirect tidx) rest s fr
+      ≡ InstrOutcome.Fail s Trap.IndirectCallMismatch
+unfolding exec_instr
+exec_call_indirect_exact m tidx rest s fr =
+    let step : exec_instr m (Instr.call_indirect tidx) rest s fr
+        ≡ InstrOutcome.Fail s Trap.IndirectCallMismatch =
+      refl in
+    step
+
+pub exec_local_get_exact :
+    (m : WasmModule) (idx : Nat) (rest : InstrSeq) (s : Store) (fr : Frame)
+    (v : WasmVal)
+    → List.get? fr.locals idx ≡ some v
+    → exec_instr m (Instr.local_get idx) rest s fr
+      ≡ InstrOutcome.Next s (record fr { stack = v ∷ fr.stack }) rest
+unfolding exec_instr
+exec_local_get_exact m idx rest s fr v h = rw h refl
+
+pub exec_global_get_exact :
+    (m : WasmModule) (idx : Nat) (rest : InstrSeq) (s : Store) (fr : Frame)
+    (v : WasmVal)
+    → List.get? s.globals idx ≡ some v
+    → exec_instr m (Instr.global_get idx) rest s fr
+      ≡ InstrOutcome.Next s (record fr { stack = v ∷ fr.stack }) rest
+unfolding exec_instr
+exec_global_get_exact m idx rest s fr v h = rw h refl
+
+pub exec_memory_size_exact :
+    (m : WasmModule) (rest : InstrSeq) (s : Store) (fr : Frame)
+    → exec_instr m Instr.memory_size rest s fr
+      ≡ InstrOutcome.Next s
+          (record fr {
+            stack =
+              WasmVal.v32 (Bits.ofNat 32 (List.length s.mem / 65536))
+              ∷ fr.stack
+          })
+          rest
+unfolding exec_instr
+exec_memory_size_exact m rest s fr =
+    let step : exec_instr m Instr.memory_size rest s fr
+        ≡ InstrOutcome.Next s
+            (record fr {
+              stack =
+                WasmVal.v32 (Bits.ofNat 32 (List.length s.mem / 65536))
+                ∷ fr.stack
+            })
+            rest =
+      refl in
+    step
