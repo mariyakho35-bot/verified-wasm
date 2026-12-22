@@ -295,6 +295,48 @@
         "validate_module_ok",
         "validate_func_ok"
       ]
+    },
+    {
+      "id": "lemma-float-nan-closure-algebra",
+      "module": "VerifiedWasmLemmas.FloatNanClosureAlgebra",
+      "path": "lemmas/src/FloatNanClosureAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "canonicalize_f32_nan_closure",
+        "canonicalize_f64_nan_closure",
+        "eval_f32_arith_nan_closure",
+        "eval_f64_arith_nan_closure",
+        "eval_f32_min_max_nan_absorb",
+        "eval_f64_min_max_nan_absorb",
+        "eval_copysign_mask_exact"
+      ]
+    },
+    {
+      "id": "lemma-stack-length-algebra",
+      "module": "VerifiedWasmLemmas.StackLengthAlgebra",
+      "path": "lemmas/src/StackLengthAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "pop_one_length_bound",
+        "pop_list_length_bound",
+        "push_list_length",
+        "step_sig_length_bound",
+        "finish_frame_length_bound"
+      ]
+    },
+    {
+      "id": "lemma-run-budget-algebra",
+      "module": "VerifiedWasmLemmas.RunBudgetAlgebra",
+      "path": "lemmas/src/RunBudgetAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "run_steps_terminal_budget_stable",
+        "run_steps_ok_budget_stable",
+        "run_steps_trap_budget_stable"
+      ]
     }
   ]
 }

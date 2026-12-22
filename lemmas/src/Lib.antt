@@ -22,3 +22,6 @@ pub mod SeqFloatsAppend
 pub mod InstrSigTyping
 pub mod BlockLoopTyping
 pub mod ValidateModuleAlgebra
+pub mod FloatNanClosureAlgebra
+pub mod StackLengthAlgebra
+pub mod RunBudgetAlgebra
