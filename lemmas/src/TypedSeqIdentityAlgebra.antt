@@ -1,0 +1,29 @@
+-- TypedSeqIdentityAlgebra: identity invariant of the validator
+-- sequence checker. The empty sequence checks to the identical
+-- stack state, a leading nop is transparent, and a singleton
+-- sequence agrees with the single-instruction checker. Validator
+-- composition proofs anchor sequence induction on these identities.
+from VerifiedWasmSpec.Syntax use Instr, InstrSeq
+from VerifiedWasmSpec.Validation use
+    StackState, ValCtx, check_instr, check_seq
+from X86.Init use refl, some, ◌≡◌
+
+pub check_seq_snil_identity :
+    (ctx : ValCtx) (st : StackState)
+    → check_seq ctx InstrSeq.snil st ≡ some st
+unfolding check_seq
+check_seq_snil_identity ctx st = refl
+
+pub check_seq_nop_transparent :
+    (ctx : ValCtx) (rest : InstrSeq) (st : StackState)
+    → check_seq ctx (InstrSeq.scons Instr.nop rest) st
+      ≡ check_seq ctx rest st
+unfolding check_seq check_instr
+check_seq_nop_transparent ctx rest st = grind_qf
+
+pub check_seq_singleton_agrees :
+    (ctx : ValCtx) (ins : Instr) (st : StackState)
+    → check_seq ctx (InstrSeq.scons ins InstrSeq.snil) st
+      ≡ check_instr ctx ins st
+unfolding check_seq
+check_seq_singleton_agrees ctx ins st = grind_qf
