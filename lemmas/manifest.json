@@ -337,6 +337,45 @@
         "run_steps_ok_budget_stable",
         "run_steps_trap_budget_stable"
       ]
+    },
+    {
+      "id": "lemma-local-global-roundtrip-algebra",
+      "module": "VerifiedWasmLemmas.LocalGlobalRoundtripAlgebra",
+      "path": "lemmas/src/LocalGlobalRoundtripAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "get_set_same",
+        "get_set_other",
+        "length_set",
+        "exec_local_set_get_roundtrip",
+        "exec_global_set_get_roundtrip"
+      ]
+    },
+    {
+      "id": "lemma-memory-grow-invariant-algebra",
+      "module": "VerifiedWasmLemmas.MemoryGrowInvariantAlgebra",
+      "path": "lemmas/src/MemoryGrowInvariantAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "zero_bytes_append",
+        "memory_grow_success_invariant",
+        "memory_grow_failure_invariant"
+      ]
+    },
+    {
+      "id": "lemma-call-depth-algebra",
+      "module": "VerifiedWasmLemmas.CallDepthAlgebra",
+      "path": "lemmas/src/CallDepthAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "exec_call_exhausted_exact",
+        "exec_return_no_ctrls_exact",
+        "step_snil_func_exit_depth",
+        "exec_call_depth_bound"
+      ]
     }
   ]
 }

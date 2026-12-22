@@ -25,3 +25,6 @@ pub mod ValidateModuleAlgebra
 pub mod FloatNanClosureAlgebra
 pub mod StackLengthAlgebra
 pub mod RunBudgetAlgebra
+pub mod LocalGlobalRoundtripAlgebra
+pub mod CallDepthAlgebra
+pub mod MemoryGrowInvariantAlgebra
