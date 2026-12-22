@@ -16,3 +16,6 @@ pub mod SeqCheckCompose
 pub mod PopAnyAlgebra
 pub mod ExportValidAlgebra
 pub mod LocalGlobalTyping
+pub mod CallTyping
+pub mod MemoryInstrTyping
+pub mod SeqFloatsAppend

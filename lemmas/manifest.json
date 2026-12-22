@@ -209,6 +209,49 @@
         "check_global_set_mutable",
         "check_global_set_immutable"
       ]
+    },
+    {
+      "id": "lemma-call-typing",
+      "module": "VerifiedWasmLemmas.CallTyping",
+      "path": "lemmas/src/CallTyping.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "check_call_some",
+        "check_call_indirect_no_table",
+        "check_call_indirect_some",
+        "check_br_if_some",
+        "check_br_if_bad_cond"
+      ]
+    },
+    {
+      "id": "lemma-memory-instr-typing",
+      "module": "VerifiedWasmLemmas.MemoryInstrTyping",
+      "path": "lemmas/src/MemoryInstrTyping.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "check_memory_size_some",
+        "check_memory_grow_some",
+        "check_mem_load_ok",
+        "check_mem_load_bad_width",
+        "check_mem_store_ok",
+        "check_mem_store_bad_align"
+      ]
+    },
+    {
+      "id": "lemma-seq-floats-append",
+      "module": "VerifiedWasmLemmas.SeqFloatsAppend",
+      "path": "lemmas/src/SeqFloatsAppend.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "seq_floats_ok_append",
+        "seq_floats_ok_append_left",
+        "seq_floats_ok_append_right",
+        "instr_floats_ok_block",
+        "instr_floats_ok_f32_const"
+      ]
     }
   ]
 }
