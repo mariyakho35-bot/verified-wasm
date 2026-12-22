@@ -19,3 +19,6 @@ pub mod LocalGlobalTyping
 pub mod CallTyping
 pub mod MemoryInstrTyping
 pub mod SeqFloatsAppend
+pub mod InstrSigTyping
+pub mod BlockLoopTyping
+pub mod ValidateModuleAlgebra

@@ -252,6 +252,49 @@
         "instr_floats_ok_block",
         "instr_floats_ok_f32_const"
       ]
+    },
+    {
+      "id": "lemma-instr-sig-typing",
+      "module": "VerifiedWasmLemmas.InstrSigTyping",
+      "path": "lemmas/src/InstrSigTyping.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "check_nop_exact",
+        "check_unreachable_exact",
+        "check_i32_const_exact",
+        "check_i32_binop_exact",
+        "check_i64_relop_exact",
+        "check_simd_binop_exact"
+      ]
+    },
+    {
+      "id": "lemma-block-loop-typing",
+      "module": "VerifiedWasmLemmas.BlockLoopTyping",
+      "path": "lemmas/src/BlockLoopTyping.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "check_block_ok",
+        "check_block_bad_type",
+        "check_loop_ok",
+        "check_if_ok",
+        "check_if_bad_cond"
+      ]
+    },
+    {
+      "id": "lemma-validate-module-algebra",
+      "module": "VerifiedWasmLemmas.ValidateModuleAlgebra",
+      "path": "lemmas/src/ValidateModuleAlgebra.antt",
+      "author": "mariyakho35-bot",
+      "status": "proved_swarm",
+      "exports": [
+        "validate_module_mem_bound",
+        "validate_module_exports_valid",
+        "validate_module_no_sigs",
+        "validate_module_ok",
+        "validate_func_ok"
+      ]
     }
   ]
 }
